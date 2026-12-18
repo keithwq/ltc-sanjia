@@ -1,0 +1,32 @@
+{
+  "synced_at_utc": "2026-12-18T03:41:56.278790+00:00",
+  "ts_root": "../ts",
+  "file_count": 25,
+  "files": {
+    "protocol.py": "ab2b9daea129dfdc3ca1e0030fe67719cfcf0941219adef004ac195752d45ac9",
+    "recorder.py": "a2f8f5a8545e3059f06fd63e5f92a8498bb9027633b14886d197de4147590372",
+    "oss_client.py": "32a3b42fe2d03d41515f41f9b28c7477dcbc1d9304f67db667f2c0c4a411f4e3",
+    "oss_stream.py": "ad129fe80263917cb1e3a6215a8b168e9307eb84560bcca02c112ce456a4938d",
+    "radar_client.py": "76132a2379355f5cd01e1518b3c433dc9143a9c5e6837cc0de146adc762490ce",
+    "analytics/__init__.py": "95350f33b6491184ed5c01f6d5c5d2be2c2d7acc5a7eeeb7f4dd94bce4009f29",
+    "analytics/bed_calibrator.py": "684ac8e3ca7f04d3b7847b68234f31ddb10fe767240f4782b75938ff391ac620",
+    "analytics/behavior.py": "b4c12576787f7c5355fbdc770eabf917237161aa5c19c265a84392a89467f56f",
+    "analytics/compliance.py": "6c4d6a789835f9d876c3b0c0bec96defe56db3a81978239acf5578e9c699c460",
+    "analytics/config.py": "f5c6bcdd72b869a7afee58482f2b9c4ba48e196cbf1d84b52d2da43ad23d655c",
+    "analytics/detector.py": "ecdb8a21654da67374e8d892caf9cbf0f253840cbab9473d00badf1ca3111513",
+    "analytics/evaluation.py": "24c76ded4c6d03e2f85cfcb219f3b20dc8edaf1e4a234d7460a2597b68b14c2d",
+    "analytics/fusion.py": "70866caac7d379424f4e40f290e55828c2708af6b157306ed397c88b15532f77",
+    "analytics/install_check.py": "0dca7a0cc3d55982b2a3836be25542d134362c77a17f77a148e64586c29814a6",
+    "analytics/ml_action.py": "bd8d63d7b1d6ac48208b9a5889282b4bc27224c5e7dc255ef06b29f286e6e0fa",
+    "analytics/ml_detector.py": "6ee65b37c84c37d16f39e689e998adf54d1f613b5712a28794decc4868c92a68",
+    "analytics/ml_features.py": "f707a9441588e146a40411101ea97887f20bad9ae1c7c32c89522052605e8924",
+    "analytics/ml_runtime.py": "8b4c30b6f8954acf85ba10a008e3d5b86d6976afaa460c4082eece557580c816",
+    "analytics/person_matte.py": "d899516b319acd4fd45f6e6fe063a00b46ee87456c43e8c0fcf63ed8c5749756",
+    "analytics/pipeline.py": "cdca1e38c9032a0be261e2d993141d015eab62f1d8bc276584f0105cbafe1ec4",
+    "analytics/simulator.py": "3d6985559bbb55a1da9a9112aa9781c076cb804557a7236725dabb8448f740de",
+    "analytics/tracker.py": "311f06607027133761573c7ebf978cc32cf9bce8964b80637094f39bdb9764f3",
+    "analytics/models/thermal_scene_v1.onnx": "1327b24a27ebac74ebf2908e61647d4e14183b19306fc56b1c49c9a8e5820322",
+    "analytics/models/thermal_action_v1.onnx": "c3c3345bb030dfd9c94c0d36ac350b1c5b06763047f2b292389297bffb740cc3",
+    "analytics/models/model_manifest.json": "2873aafdaf93e0273c643baa04217ddf704a80180f835db41fbc0374f8d2a769"
+  }
+}

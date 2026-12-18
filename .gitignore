@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+*.egg-info/
+build/
+dist/*.tar.gz
+dist/*.sha256
+
+# Virtual environments
+venv/
+.venv/
+
+# Secrets & local env (only .env.example may be committed)
+.env
+.env.*
+!.env.example
+
+# Runtime data & SQLite
+data/
+*.db
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+*.bin
+*.log
+
+# OS & Editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

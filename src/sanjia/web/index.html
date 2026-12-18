@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>长护险反假评估管理系统 · 安樵</title>
+  <link rel="stylesheet" href="static/styles.css?v=20261216v5" />
+</head>
+<body>
+  <!-- ================= MULTI-ORGANIZATION LOGIN PORTAL ================= -->
+  <div class="login-screen" id="loginScreen">
+    <div class="login-container">
+      <div class="login-intro">
+        <div class="login-brand-row">
+          <div class="sb-logo">评</div>
+          <div>
+            <div class="login-brand-name">安樵 · 长护险反假评估监管与质控平台</div>
+            <div class="login-brand-sub">单底座多机构账号体系 · 权限隔离 · 确定性 SHA-256 存证</div>
+          </div>
+        </div>
+        <h1>不同机构同平台协同<br />按岗位账号严格隔离权限</h1>
+        <p class="login-desc">
+          围绕「医保长护险基金中心 · 商保经办质控 · 第三方评估中心」构建统一私有化底座，
+          底层直连安樵固定标准款（MI1602 红外 + K6 雷达）与便捷纯红外款设备，实现“派单 → 实名上门 → 质控初审 → 医保终审”全闭环。
+        </p>
+        <div class="login-pillars">
+          <div class="lp-item">
+            <strong>防串通双向信息隔离</strong>
+            <span>现场评估员仅见本人任务与 5 项采集门禁绿灯，后端硬隔离走后演戏监测、失能反差与稽核阈值。</span>
+          </div>
+          <div class="lp-item">
+            <strong>跨机构流转状态机</strong>
+            <span>派单调度 → 评估员实名签到提交 → 商保/机构一审质控 → 医保终审裁定与双盲复评，全程不可篡改留痕。</span>
+          </div>
+          <div class="lp-item">
+            <strong>模块可平滑扩展</strong>
+            <span>当前聚焦「反假评估」闭环上线，同一底座按开关可平滑启用「反假服务」「反假失能」模块。</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="login-card">
+        <h2>机构账号登录</h2>
+        <p class="muted small">请输入分配的机构岗位账号密码，或点击下方演示账号一键体验跨机构流转</p>
+        <form id="loginForm" class="login-form">
+          <label class="form-field">
+            <span>登录账号</span>
+            <input type="text" id="loginUsername" class="input" placeholder="例如：med_audit / assessor_hx" autocomplete="username" required />
+          </label>
+          <label class="form-field">
+            <span>登录密码</span>
+            <input type="password" id="loginPassword" class="input" placeholder="演示环境默认：sanjia2026" autocomplete="current-password" required />
+          </label>
+          <div class="login-error hidden" id="loginError"></div>
+          <button type="submit" class="btn primary login-submit" id="btnLoginSubmit">登录进入对应工作台</button>
+        </form>
+
+        <div class="demo-accounts-section">
+          <div class="demo-accounts-head">
+            <span>一键体验 5 类机构岗位账号</span>
+            <span class="muted small">默认密码：<code class="mono">sanjia2026</code></span>
+          </div>
+          <div class="demo-accounts-grid" id="demoAccountsGrid"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= AUTHENTICATED ENTERPRISE ADMIN SHELL ================= -->
+  <div class="app-shell hidden" id="adminShell">
+    <aside class="sidebar">
+      <div class="sb-brand">
+        <div class="sb-logo">评</div>
+        <div>
+          <div class="sb-title">长护险反假评估系统</div>
+          <div class="sb-sub" id="sbOrgName">多机构协同底座</div>
+        </div>
+      </div>
+
+      <nav class="sb-nav" id="sidebarNav" aria-label="系统主菜单">
+        <button type="button" class="nav-item hidden" data-view="dispatch">
+          <span class="nav-dot"></span>
+          <span>派单调度中心</span>
+        </button>
+        <button type="button" class="nav-item hidden" data-view="my_tasks">
+          <span class="nav-dot"></span>
+          <span>我的上门任务</span>
+          <span class="nav-badge" id="navMyTasksCount">0</span>
+        </button>
+        <button type="button" class="nav-item hidden" data-view="home">
+          <span class="nav-dot"></span>
+          <span>评估工作台</span>
+        </button>
+        <button type="button" class="nav-item hidden" data-view="orders">
+          <span class="nav-dot"></span>
+          <span>评估单稽核</span>
+          <span class="nav-badge" id="navOrdersCount">0</span>
+        </button>
+        <button type="button" class="nav-item hidden" data-view="live">
+          <span class="nav-dot"></span>
+          <span>真机评估督导</span>
+          <span class="nav-badge live-dot" id="navLiveBadge">在线</span>
+        </button>
+        <button type="button" class="nav-item hidden" data-view="subjects">
+          <span class="nav-dot"></span>
+          <span>评估对象与终端</span>
+        </button>
+      </nav>
+
+      <div class="sb-footer">
+        <div class="sb-meta-line">
+          <span>启用模块</span>
+          <strong id="sbModuleBadge">反假评估</strong>
+        </div>
+        <div class="sb-meta-line">
+          <span>核验引擎</span>
+          <strong id="sbEngineBadge">确定性内核</strong>
+        </div>
+        <div class="sb-meta-line">
+          <span>权限隔离</span>
+          <strong id="sbRoleBadge">--</strong>
+        </div>
+      </div>
+    </aside>
+
+    <div class="main-col">
+      <header class="header">
+        <div class="header-left">
+          <h1 id="pageTitle">评估工作台</h1>
+          <span class="header-sub" id="pageSubtitle">--</span>
+        </div>
+        <div class="header-right">
+          <div class="user-pill" id="userIdentityPill">
+            <strong id="userDisplayName">--</strong>
+            <span id="userOrgRole">--</span>
+          </div>
+          <button type="button" class="btn board-btn hidden" id="btnEnterBoard">进入汇报看板</button>
+          <button type="button" class="btn secondary small" id="btnLogout">切换账号 / 退出</button>
+        </div>
+      </header>
+
+      <div class="content-area">
+        <!-- VIEW A: 派单调度中心 (dispatcher) -->
+        <section class="view-pane hidden" id="view-dispatch">
+          <div class="kpi-grid" id="dispatchKpiGrid"></div>
+
+          <div class="dispatch-grid">
+            <div class="panel">
+              <div class="panel-head">
+                <div>
+                  <h2>新建失能评估派单</h2>
+                  <p class="muted small">派发后将即时出现在对应现场评估员的「我的上门任务」队列，并配置设备形态与失智豁免</p>
+                </div>
+              </div>
+              <form id="dispatchForm" class="form-stack">
+                <div class="form-row-2">
+                  <label class="form-field">
+                    <span>参保人脱敏姓名</span>
+                    <input type="text" id="dispName" class="input" value="郑**（新派复评）" required />
+                  </label>
+                  <label class="form-field">
+                    <span>所属片区</span>
+                    <input type="text" id="dispRegion" class="input" value="姑苏试点片区 · 复评上门" required />
+                  </label>
+                </div>
+                <div class="form-row-2">
+                  <label class="form-field">
+                    <span>申报失能等级</span>
+                    <select id="dispDisability" class="select">
+                      <option value="severe_bedridden">申报重度失能（完全卧床）</option>
+                      <option value="moderate">申报中度失能（部分自主）</option>
+                      <option value="mild">申报轻度失能（可室内行走）</option>
+                    </select>
+                  </label>
+                  <label class="form-field">
+                    <span>指派现场评估员</span>
+                    <select id="dispAssessor" class="select"></select>
+                  </label>
+                </div>
+                <div class="form-row-2">
+                  <label class="form-field">
+                    <span>绑定终端设备号</span>
+                    <input type="text" id="dispDeviceId" class="input" value="ASH01202" required />
+                  </label>
+                  <label class="form-field">
+                    <span>评估设备形态（SKU）</span>
+                    <select id="dispSku" class="select">
+                      <option value="fixed_dual_modal">固定标准款（红外+K6雷达 · 全项+抓演戏）</option>
+                      <option value="portable_ir_service">便捷款（纯红外零标定 · 查评估师过程）</option>
+                      <option value="combined_dual_unit">双机组合（固定+便捷明暗交叉）</option>
+                    </select>
+                  </label>
+                </div>
+                <div class="form-row-2">
+                  <label class="form-field">
+                    <span>预约上门时段</span>
+                    <input type="text" id="dispWindow" class="input" value="今日预约 · 15:00 - 16:00" />
+                  </label>
+                  <label class="form-field">
+                    <span>演练采集预设（仅演示回放用）</span>
+                    <select id="dispSample" class="select">
+                      <option value="compliant">标准合规查体（5 项门禁全绿）</option>
+                      <option value="staged_rebound">评估走后演戏反差（评估员不可见）</option>
+                      <option value="ghost_assessor">门口秒评未查体（质控将拦截）</option>
+                    </select>
+                  </label>
+                </div>
+                <label class="checkbox-label">
+                  <input type="checkbox" id="dispCogExempt" />
+                  <span>登记「认知重度失智豁免」（系统后续绝不因肢体行走误判假评估）</span>
+                </label>
+                <div class="form-actions">
+                  <button type="submit" class="btn primary" id="btnDispatchSubmit">创建并派发给现场评估员</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="panel">
+              <div class="panel-head">
+                <div>
+                  <h2>本机构已派发任务进度</h2>
+                  <p class="muted small">调度员仅跟踪签到与流转进度，不展示任何后台稽核结论与演戏预警</p>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>任务单与参保人</th>
+                      <th>设备形态</th>
+                      <th>指派评估员</th>
+                      <th>实名签到</th>
+                      <th>流转状态</th>
+                    </tr>
+                  </thead>
+                  <tbody id="dispatchTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW B: 我的上门任务 (assessor ONLY — strict anti-collusion redaction) -->
+        <section class="view-pane hidden" id="view-my_tasks">
+          <div class="isolation-banner">
+            <strong>防串通权限隔离模式（现场评估员工作台）</strong>
+            <span>您当前仅能看到派发至本人名下的上门任务，支持「① 实名定位+NFC 签到 → ② 设备采集与 5 项门禁绿灯确认 → ③ 提交质控初审」。为杜绝评估串通与反侦察，系统后端不向本端下发走后演戏监测、失能反差分析及任何稽核裁定结论。</span>
+          </div>
+          <div class="kpi-grid" id="assessorKpiGrid"></div>
+          <div class="task-cards-grid" id="assessorTaskList"></div>
+        </section>
+
+        <!-- VIEW 1: 评估工作台 (qc_reviewer & med_auditor) -->
+        <section class="view-pane hidden" id="view-home">
+          <div class="kpi-grid" id="homeKpiGrid"></div>
+
+          <div class="home-grid">
+            <div class="panel">
+              <div class="panel-head">
+                <div>
+                  <h2 id="homeQueueTitle">待复核与重点评估单</h2>
+                  <p class="muted small" id="homeQueueSub">按流转状态与风险优先级展示，点击任意单直接进入核验抽屉执行本岗位审批</p>
+                </div>
+                <button type="button" class="btn secondary small" id="btnGoAllOrders">查看全部评估单</button>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>评估单与参保人</th>
+                      <th>流转状态</th>
+                      <th>查评估师（时长/查体）</th>
+                      <th>查参保人（反差/ADL）</th>
+                      <th>确定性裁定</th>
+                    </tr>
+                  </thead>
+                  <tbody id="homePriorityBody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Right panel: Live devices for med_auditor, QC workflow card for qc_reviewer -->
+            <div class="panel" id="homeLiveWidget">
+              <div class="panel-head">
+                <div>
+                  <h2>联网评估终端状态</h2>
+                  <p class="muted small">点击终端直接进入无隐私纯人像督导与现场评估出证</p>
+                </div>
+                <button type="button" class="btn primary small" id="btnGoLive">进入督导</button>
+              </div>
+              <div class="device-list" id="homeDeviceList"></div>
+              <div class="home-mini-stage">
+                <img id="homeMiniImg" alt="真机无隐私纯人像预览" />
+                <div class="home-mini-meta">
+                  <span id="homeMiniStatus">等待终端连接…</span>
+                  <span id="homeMiniRadar">K6 心肺待接入</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel hidden" id="homeQcWidget">
+              <div class="panel-head">
+                <div>
+                  <h2>本机构一审质控流转规范</h2>
+                  <p class="muted small">当前账号仅可见本机构所属评估单，严防带病上报医保中心</p>
+                </div>
+              </div>
+              <div class="qc-guide-list">
+                <div class="qc-guide-item">
+                  <strong>1. 严查秒评与未查体（FA_H1 / FA_H2）</strong>
+                  <span>发现评估员停留过短或未近床查体，点击「退回评估员重新上门」，任务将自动退回至评估员待办。</span>
+                </div>
+                <div class="qc-guide-item">
+                  <strong>2. 核查走后演戏反差（FA_H3）</strong>
+                  <span>固定标准款捕捉到评估员离开后参保人瞬间起身行走时，选择「标记异常 · 提请医保盲评」上报终审。</span>
+                </div>
+                <div class="qc-guide-item">
+                  <strong>3. 合规达标一键上报医保终审</strong>
+                  <span>5 项门禁全绿且查体合规时，点击「初审通过 · 报医保终审」，并可打印评估机构免责佐证。</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 2: 评估单稽核 (qc_reviewer & med_auditor) -->
+        <section class="view-pane hidden" id="view-orders">
+          <div class="panel">
+            <div class="toolbar">
+              <div class="tab-bar" id="sourceTabBar">
+                <button type="button" class="tab-btn active" data-source="ALL">
+                  全部可见评估单 <span class="tab-count" id="countAllTab">0</span>
+                </button>
+                <button type="button" class="tab-btn" data-source="real_device" id="tabRealDevice">
+                  真机实测 <span class="tab-count" id="countRealTab">0</span>
+                </button>
+                <button type="button" class="tab-btn" data-source="simulation">
+                  演练与派单流转 <span class="tab-count" id="countSimTab">0</span>
+                </button>
+              </div>
+
+              <div class="filters">
+                <select id="filterWorkflow" class="select small">
+                  <option value="ALL">全部流转状态</option>
+                  <option value="assigned">待评估员上门</option>
+                  <option value="in_progress">已签到 · 采集中</option>
+                  <option value="pending_qc">待质控初审</option>
+                  <option value="pending_med">待医保终审</option>
+                  <option value="approved">已核准 · 签发免责</option>
+                  <option value="rejected">已驳回 · 假评估立案</option>
+                  <option value="blind_reassess">已发起异地双盲复评</option>
+                  <option value="returned">已退回重新上门</option>
+                </select>
+                <select id="filterSku" class="select small">
+                  <option value="ALL">全部评估设备</option>
+                  <option value="fixed_dual_modal">固定标准款（全项+抓演戏）</option>
+                  <option value="portable_ir_service">便捷款（纯红外·查评估师）</option>
+                  <option value="combined_dual_unit">明暗双机组合</option>
+                </select>
+                <select id="filterVerdict" class="select small">
+                  <option value="ALL">全部裁定结果</option>
+                  <option value="DETERMINISTIC_FAIL">确定性违规（假评估/矛盾）</option>
+                  <option value="REVIEW_REQUIRED">风险存疑 · 待复核</option>
+                  <option value="DETERMINISTIC_PASS">确定性合规（签发免责）</option>
+                  <option value="INCONCLUSIVE">证据不足 · 退回补采</option>
+                </select>
+                <button type="button" class="btn ghost small hidden" id="btnResetDrill">重置演练状态</button>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>评估单与脱敏参保人</th>
+                    <th>流转状态 / 签到</th>
+                    <th>评估设备模式</th>
+                    <th>查评估师（FA_H0/H1/H2）</th>
+                    <th>查参保人（FA_H3 · ADL）</th>
+                    <th>裁定结论</th>
+                    <th>操作</th>
+                  </tr>
+                </thead>
+                <tbody id="ordersTableBody"></tbody>
+              </table>
+            </div>
+            <div class="empty-state hidden" id="ordersEmpty">
+              <p id="ordersEmptyText">暂无匹配的评估单。</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 3: 真机评估督导 (med_auditor ONLY) -->
+        <section class="view-pane hidden" id="view-live">
+          <div class="panel">
+            <div class="toolbar">
+              <div class="live-toolbar-left">
+                <label class="inline-field">
+                  <span>督导终端</span>
+                  <select id="selectDevice" class="select small"></select>
+                </label>
+                <div class="seg-mini" id="skuSwitcher">
+                  <button type="button" class="seg-mini-btn active" data-sku="fixed_dual_modal">固定标准款（全项+抓演戏）</button>
+                  <button type="button" class="seg-mini-btn" data-sku="portable_ir_service">便捷款（随身查评估师）</button>
+                  <button type="button" class="seg-mini-btn" data-sku="combined_dual_unit">明暗双机组合</button>
+                </div>
+                <div class="seg-mini" id="viewModeGroup">
+                  <button type="button" class="seg-mini-btn active" data-view="separation">人床分离</button>
+                  <button type="button" class="seg-mini-btn" data-view="person_only">纯人像</button>
+                </div>
+              </div>
+              <span class="status-pill" id="liveStreamBadge">正在连接终端…</span>
+            </div>
+
+            <div class="live-grid">
+              <div class="live-left">
+                <div class="stage-frame">
+                  <img id="liveCanvasImg" alt="无隐私评估督导画面" />
+                  <div class="stage-caption">
+                    <span id="stageStatusText">等待真机纯人像画面…</span>
+                    <span id="stageMetaRight">零人脸 · 零房间可见光背景</span>
+                  </div>
+                </div>
+
+                <div class="radar-panel" id="radarPanel">
+                  <div class="radar-head">
+                    <strong>K6 毫米波活体对账（防电热毯/热水袋作弊 · 厚被兜底）</strong>
+                    <span class="pill neutral" id="fusionConsistencyBadge">等待对账</span>
+                  </div>
+                  <div class="radar-metrics">
+                    <div class="rm-item"><span>心率</span><strong id="radarHr">--</strong></div>
+                    <div class="rm-item"><span>呼吸</span><strong id="radarBr">--</strong></div>
+                    <div class="rm-item"><span>雷达在床</span><strong id="radarBed">--</strong></div>
+                    <div class="rm-item"><span>活体防伪</span><strong id="fusionLiveness">--</strong></div>
+                  </div>
+                  <div class="radar-trend-wrap">
+                    <div class="radar-trend-head">
+                      <span class="muted small">今日 K6 连续心肺趋势</span>
+                      <span class="muted small" id="radarTodayStats">在床占比 -- · 离床 -- 次</span>
+                    </div>
+                    <canvas id="radarTrendCanvas" width="520" height="76"></canvas>
+                  </div>
+                </div>
+
+                <div class="portable-notice hidden" id="portableNotice">
+                  <strong>便捷款（纯红外 · 零标定）初评取证模式</strong>
+                  <p>评估师上门随手摆放，无需手画床区。系统自动屏蔽雷达与跌倒模块，聚焦核验评估员到场时长（FA_H1）与近床查体占比（FA_H2）；如需抓评估走后演戏反差，请切换至固定标准款或明暗双机组合。</p>
+                </div>
+              </div>
+
+              <div class="live-right">
+                <div class="subpanel">
+                  <div class="subpanel-head">
+                    <h3>前置 5 项防作弊与数据门禁</h3>
+                    <span class="muted small" id="liveUpdatedAt">实时监测</span>
+                  </div>
+                  <div class="gates-row" id="liveGatesRow"></div>
+                </div>
+
+                <div class="subpanel">
+                  <div class="subpanel-head">
+                    <h3>实时假评估双维核验指标</h3>
+                    <span class="pill neutral" id="liveAssessVerdict">待发起评估</span>
+                  </div>
+                  <div class="assess-live-grid">
+                    <div class="al-box">
+                      <span>查评估师 · 共现时长</span>
+                      <strong id="liveAssessDur">0.0s</strong>
+                      <small>防远程虚评 / 走过场秒评</small>
+                    </div>
+                    <div class="al-box">
+                      <span>查评估师 · 近床查体</span>
+                      <strong id="liveAssessExam">0%</strong>
+                      <small>防只坐门口填表不查体</small>
+                    </div>
+                    <div class="al-box">
+                      <span>查参保人 · 走后演戏</span>
+                      <strong id="liveAssessRebound">未触发</strong>
+                      <small id="liveReboundHint">固定款离场观察窗自动监测</small>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="subpanel">
+                  <div class="subpanel-head">
+                    <h3>国标 ADL 移动核心分项对照（满分 30 分）</h3>
+                    <select id="selectLiveDisability" class="select small">
+                      <option value="severe_bedridden">申报重度（完全卧床）</option>
+                      <option value="moderate">申报中度（部分自主）</option>
+                      <option value="mild">申报轻度（可室内行走）</option>
+                    </select>
+                  </div>
+                  <div class="adl-grid" id="liveAdlGrid"></div>
+                  <div class="adl-exempt-row">
+                    <label class="checkbox-label">
+                      <input type="checkbox" id="chkCognitiveExempt" />
+                      <span><strong>认知重度失智豁免</strong>（失智老人腿脚可行走仍合法属重度失能，勾选后绝不误判假评估/假失能）</span>
+                    </label>
+                  </div>
+                  <div class="adl-verdict-line" id="liveAdlVerdict"></div>
+                </div>
+
+                <div class="subpanel">
+                  <div class="subpanel-head">
+                    <h3>现场上门评估计时与签发凭证</h3>
+                    <span class="pill neutral" id="sessionStatusPill">待机就绪</span>
+                  </div>
+                  <div class="order-controls">
+                    <select id="selectLiveAuditMode" class="select small">
+                      <option value="assessment_order">上门失能评估核验（查评估师 + 查演戏）</option>
+                      <option value="auto">复评基线全项核验（含 ADL 30 分对照）</option>
+                    </select>
+                    <button type="button" class="btn secondary small" id="btnStartLiveSession">开始评估计时</button>
+                    <button type="button" class="btn primary small" id="btnGenerateRealOrder">结束评估并签发凭证</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 4: 评估对象与终端台账 (dispatcher & med_auditor) -->
+        <section class="view-pane hidden" id="view-subjects">
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>评估对象档案与终端配置台账</h2>
+                <p class="muted small">按户管理脱敏参保人申报失能等级、认知重度失智豁免开关，以及配置的固定款 / 便捷款 / 明暗双机组合模式</p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>档案号与参保人（脱敏）</th>
+                    <th>片区与绑定终端</th>
+                    <th>评估设备配置模式</th>
+                    <th>申报失能等级</th>
+                    <th>认知失智豁免</th>
+                    <th>最近评估裁定</th>
+                    <th>操作</th>
+                  </tr>
+                </thead>
+                <tbody id="subjectsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= FULLSCREEN 16:9 ZERO-SCROLL EXECUTIVE DASHBOARD ================= -->
+  <div class="board-overlay hidden" id="boardOverlay" aria-label="长护险反假评估监管汇报看板">
+    <div class="board-top">
+      <div class="board-title-group">
+        <span class="board-tag">LIVE · 监管汇报大屏</span>
+        <h1>长护险失能评估反欺诈确定性监管看板</h1>
+      </div>
+      <div class="board-top-right">
+        <span class="board-user-tag" id="boardUserTag">--</span>
+        <span class="board-clock mono" id="boardClock">--:--:--</span>
+        <button type="button" class="btn board-exit-btn" id="btnExitBoard">返回管理系统</button>
+      </div>
+    </div>
+
+    <div class="board-body">
+      <div class="board-col board-left">
+        <div class="board-card board-stage-card">
+          <div class="board-card-head">
+            <span id="boardDeviceTitle">现网真机无隐私纯人像 · ASH01202</span>
+            <span class="board-status" id="boardStreamPill">连接中…</span>
+          </div>
+          <div class="board-stage-wrap">
+            <img id="boardCanvasImg" alt="大屏无隐私纯人像" />
+          </div>
+          <div class="board-stage-foot">
+            <span id="boardStageNote">人床分离无隐私纯人像 · 零人脸</span>
+            <span id="boardGatesMini">5 项数据门禁就绪</span>
+          </div>
+        </div>
+
+        <div class="board-card board-radar-card">
+          <div class="board-card-head">
+            <span>K6 毫米波心肺活体防伪曲线（≤1.5m）</span>
+            <span id="boardFusionLabel">双模对账就绪</span>
+          </div>
+          <div class="board-radar-nums">
+            <div><span>心率</span><strong id="boardHr">--</strong></div>
+            <div><span>呼吸</span><strong id="boardBr">--</strong></div>
+            <div><span>在床状态</span><strong id="boardBed">--</strong></div>
+            <div><span>今日在床</span><strong id="boardInBedPct">--</strong></div>
+          </div>
+          <canvas id="boardRadarCanvas" width="560" height="72"></canvas>
+        </div>
+      </div>
+
+      <div class="board-col board-right">
+        <div class="board-kpis" id="boardKpiGrid"></div>
+
+        <div class="board-card board-sku-strip">
+          <div class="board-card-head">
+            <span>跨机构评估质控合规排名（按组织聚合）</span>
+            <span>零黑盒 · 100% 确定性 SHA-256 存证</span>
+          </div>
+          <div class="board-org-list" id="boardOrgRankings"></div>
+        </div>
+
+        <div class="board-card board-feed-card">
+          <div class="board-card-head">
+            <span>最新失能评估核验与拦截动态（点击可直查只读凭证）</span>
+            <span id="boardFeedSummary">--</span>
+          </div>
+          <div class="board-feed-list" id="boardFeedList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= ASSESSMENT AUDIT DETAIL DRAWER ================= -->
+  <div class="drawer-backdrop hidden" id="detailBackdrop"></div>
+  <aside class="drawer hidden" id="detailDrawer" aria-label="评估单审核详情">
+    <div class="drawer-head">
+      <div>
+        <div class="drawer-badges" id="drawerBadges"></div>
+        <h2 id="drawerTitle">评估单详情</h2>
+        <p class="muted small mono" id="drawerCertLine"></p>
+      </div>
+      <div class="drawer-head-actions">
+        <a id="btnOpenPdfVoucher" class="btn primary small hidden" target="_blank" rel="noopener">打印 / 导出 PDF 评估凭证</a>
+        <button type="button" class="btn ghost small" id="btnCloseDrawer">关闭</button>
+      </div>
+    </div>
+    <div class="drawer-body" id="drawerBody"></div>
+  </aside>
+
+  <div class="toast hidden" id="toast"></div>
+  <script src="static/app.js?v=20261216v5"></script>
+</body>
+</html>

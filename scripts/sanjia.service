@@ -1,0 +1,26 @@
+# Independent systemd unit for sanjia LTC '三假' evaluation platform
+# Runs completely isolated from ts (mi1602.service :8765) on loopback 127.0.0.1:8768.
+[Unit]
+Description=Sanjia Long-Term Care Insurance Tri-Party Verification Platform
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=sanjia
+Group=sanjia
+WorkingDirectory=/opt/sanjia-platform
+EnvironmentFile=/etc/sanjia-platform.env
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/opt/sanjia-platform/venv/bin/python scripts/run_platform.py --host 127.0.0.1 --port 8768 --data-root /var/lib/sanjia-platform --device ASH01202
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=full
+ProtectHome=yes
+ReadWriteDirectories=/var/lib/sanjia-platform
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target
